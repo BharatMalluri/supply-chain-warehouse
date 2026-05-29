@@ -1,0 +1,80 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Raw source tables loaded directly from operational systems.
+      No business logic applied — these tables represent source truth as-is.
+      Transformations begin in the staging layer.
+    schema: main
+    tables:
+
+      - name: raw_shipments
+        description: >
+          One row per shipment event. Contains full shipment lifecycle data:
+          created, in_transit, delivered, delayed, cancelled.
+          Source: Logistics operations system.
+        columns:
+          - name: shipment_id
+            description: Unique shipment identifier
+            tests:
+              - unique
+              - not_null
+          - name: carrier_id
+            description: Foreign key to raw_carriers
+            tests:
+              - not_null
+              - relationships:
+                  to: source('raw', 'raw_carriers')
+                  field: carrier_id
+          - name: status
+            description: Current shipment status
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ['DELIVERED', 'IN_TRANSIT', 'DELAYED', 'CANCELLED']
+          - name: weight_kg
+            description: Shipment weight in kg
+            tests:
+              - not_null
+          - name: cost_eur
+            description: Shipment cost in EUR
+            tests:
+              - not_null
+
+      - name: raw_warehouses
+        description: >
+          Warehouse master data. One row per warehouse location.
+        columns:
+          - name: warehouse_id
+            tests:
+              - unique
+              - not_null
+          - name: capacity
+            description: Maximum units capacity per month
+
+      - name: raw_carriers
+        description: >
+          Carrier master data. Includes DHL, DB Schenker, Hermes and others.
+        columns:
+          - name: carrier_id
+            tests:
+              - unique
+              - not_null
+          - name: tier
+            tests:
+              - accepted_values:
+                  values: ['premium', 'standard', 'economy']
+
+      - name: raw_customers
+        description: >
+          Customer master data. Covers both B2B and B2C customers.
+        columns:
+          - name: customer_id
+            tests:
+              - unique
+              - not_null
+          - name: customer_type
+            tests:
+              - accepted_values:
+                  values: ['B2B', 'B2C']

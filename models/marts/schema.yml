@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: mart_delivery_kpis
+    description: >
+      Monthly delivery KPI aggregations by carrier, region and product category.
+      Primary model for executive dashboards.
+    columns:
+      - name: shipment_month
+        description: Month of shipment creation
+        tests:
+          - not_null
+      - name: on_time_delivery_pct
+        description: Percentage of shipments delivered on time (0 when no delivered shipments)
+      - name: total_shipments
+        description: Total shipments in period
+        tests:
+          - not_null
+
+  - name: mart_carrier_performance
+    description: >
+      Carrier performance scorecard with reliability ranking.
+      Composite score (0-100) weighted by on-time rate, delay rate, and city coverage.
+    columns:
+      - name: carrier_id
+        tests:
+          - unique
+          - not_null
+      - name: performance_score
+        description: Composite score 0-100
+        tests:
+          - not_null
+      - name: reliability_rank
+        tests:
+          - not_null
+          - unique
+
+  - name: mart_warehouse_ops
+    description: >
+      Monthly warehouse throughput and utilisation metrics.
+    columns:
+      - name: warehouse_id
+        tests:
+          - not_null
+      - name: utilisation_pct
+        description: Estimated warehouse utilisation as a percentage of max monthly capacity
+
+  - name: mart_customer_cohorts
+    description: >
+      Customer RFM analysis and health segmentation.
+      Scores customers on Recency, Frequency, and Monetary value to assign health labels.
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_health
+        tests:
+          - accepted_values:
+              values: ['VIP', 'Loyal', 'Active', 'At Risk', 'Dormant']
+      - name: rfm_total_score
+        tests:
+          - not_null

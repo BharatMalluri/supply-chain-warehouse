@@ -1,0 +1,61 @@
+name: Supply Chain Warehouse CI/CD
+
+# Telugu lo:
+# Every push కి automatically:
+# 1. Python + dbt setup చేస్తుంది
+# 2. Test data generate చేస్తుంది
+# 3. dbt build run చేస్తుంది (models compile + run)
+# 4. dbt test run చేస్తుంది (40+ tests)
+# 5. Tests fail అయితే merge block అవుతుంది
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dbt-build:
+    name: dbt Build + Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Generate test data
+        run: |
+          python scripts/generate_data.py
+
+      - name: dbt debug (connection check)
+        run: |
+          dbt debug --profiles-dir .
+
+      - name: dbt deps (install packages)
+        run: |
+          dbt deps --profiles-dir .
+
+      - name: dbt build (run + test all models)
+        run: |
+          dbt build --profiles-dir .
+
+      - name: dbt docs generate
+        run: |
+          dbt docs generate --profiles-dir .
+
+      - name: Upload dbt artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dbt-artifacts
+          path: target/

@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_shipments
+    description: >
+      Cleaned and typed shipments from raw source.
+      Column names standardised to snake_case, data types correctly cast,
+      nulls handled with defaults, and delivery category derived.
+    columns:
+      - name: shipment_id
+        description: Unique shipment identifier
+        tests:
+          - unique
+          - not_null
+      - name: shipment_status
+        tests:
+          - accepted_values:
+              values: ['DELIVERED', 'IN_TRANSIT', 'DELAYED', 'CANCELLED']
+      - name: delivery_category
+        tests:
+          - accepted_values:
+              values: ['on_time', 'late', 'delayed', 'cancelled', 'in_transit']
+      - name: weight_kg
+        tests:
+          - not_null
+      - name: cost_eur
+        tests:
+          - not_null
+
+  - name: stg_carriers
+    description: >
+      Cleaned carrier master data with standardised column names
+      and a numeric tier_rank derived from service tier.
+    columns:
+      - name: carrier_id
+        tests:
+          - unique
+          - not_null
+      - name: service_tier
+        tests:
+          - accepted_values:
+              values: ['premium', 'standard', 'economy']
+      - name: tier_rank
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3]
+
+  - name: stg_warehouses
+    description: Cleaned warehouse master data with standardised column names.
+    columns:
+      - name: warehouse_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_customers
+    description: Cleaned customer master data with standardised column names.
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_type
+        tests:
+          - accepted_values:
+              values: ['B2B', 'B2C']
