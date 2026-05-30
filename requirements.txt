@@ -2,3 +2,4 @@ dbt-core==1.7.4
 dbt-duckdb==1.7.2
 duckdb==0.10.0
 pandas==2.1.1
+protobuf==4.25.3
